@@ -1,0 +1,103 @@
+```sql
+-- =========================
+-- CREATE TABLES
+-- =========================
+
+CREATE TABLE city (
+    city_id SERIAL PRIMARY KEY,
+    city_name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE customer (
+    customer_id SERIAL PRIMARY KEY,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50),
+    email VARCHAR(100),
+    city_id INT REFERENCES city(city_id)
+);
+
+CREATE TABLE category (
+    category_id SERIAL PRIMARY KEY,
+    category_name VARCHAR(50)
+);
+
+CREATE TABLE product (
+    product_id SERIAL PRIMARY KEY,
+    product_name VARCHAR(100),
+    price INT,
+    category_id INT REFERENCES category(category_id)
+);
+
+CREATE TABLE orders (
+    order_id SERIAL PRIMARY KEY,
+    customer_id INT REFERENCES customer(customer_id),
+    total_amount INT,
+    order_date DATE DEFAULT CURRENT_DATE
+);
+
+-- =========================
+-- INSERT DATA
+-- =========================
+
+INSERT INTO city (city_name) VALUES
+('Astana'),
+('Almaty');
+
+INSERT INTO customer (first_name, last_name, email, city_id) VALUES
+('Ali', 'Nursultanov', 'ali@mail.com', 1),
+('Dana', 'Serikova', 'dana@mail.com', 1),
+('Ruslan', 'Kim', 'ruslan@mail.com', 2);
+
+INSERT INTO category (category_name) VALUES
+('Processors'),
+('Video Cards'),
+('Gamepads'),
+('Accessories');
+
+INSERT INTO product (product_name, price, category_id) VALUES
+('Intel i7', 150000, 1),
+('Ryzen 5', 120000, 1),
+('RTX 4060', 300000, 2),
+('PS5 Gamepad', 40000, 3),
+('Gaming Mouse', 20000, 4);
+
+INSERT INTO orders (customer_id, total_amount) VALUES
+(1, 500000),
+(1, 850000),
+(2, 450000),
+(2, 550000),
+(3, 300000);
+
+-- =========================
+-- QUERIES (TASKS)
+-- =========================
+
+-- Task 1: Expensive products
+SELECT product_name, price
+FROM product
+WHERE price > 100000
+ORDER BY product_name;
+
+-- Task 2: Customers from Astana
+SELECT c.first_name, c.last_name, c.email, ci.city_name
+FROM customer c
+JOIN city ci ON c.city_id = ci.city_id
+WHERE ci.city_name = 'Astana'
+ORDER BY c.last_name;
+
+-- Task 3: Number of products in each category
+SELECT cat.category_name, COUNT(p.product_id) AS product_count
+FROM category cat
+JOIN product p ON cat.category_id = p.category_id
+GROUP BY cat.category_name
+ORDER BY product_count DESC;
+
+-- Task 4: Customers who spent more than 800000
+SELECT c.customer_id, c.first_name, c.last_name,
+       SUM(o.total_amount) AS total_spent
+FROM customer c
+JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.first_name, c.last_name
+HAVING SUM(o.total_amount) > 800000
+ORDER BY total_spent DESC;
+```
